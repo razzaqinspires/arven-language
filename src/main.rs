@@ -10,7 +10,7 @@ fn main() {
     let tokens = lexer::lex(&source).unwrap_or_else(|e| { eprintln!("Lex error: {e}"); process::exit(1); });
     let statements = Parser::new(tokens).parse().unwrap_or_else(|e| { eprintln!("Parse error: {e}"); process::exit(1); });
     let chunk = compiler::compile(&statements).unwrap_or_else(|e| { eprintln!("Compile error: {e}"); process::exit(1); });
-    let output = vm::run(&chunk).unwrap_or_else(|e| { eprintln("Runtime error: {e}"); process::exit(1); });
+    let output = vm::run(&chunk).unwrap_or_else(|e| { eprintln!("Runtime error: {e}"); process::exit(1); });
     for value in output {
         match value { arven::bytecode::Value::Int(n) => println!("{n}"), arven::bytecode::Value::Bool(b) => println!("{b}") }
     }
@@ -20,31 +20,24 @@ fn main() {
 mod tests {
     use arven::{bytecode::Value, compiler, lexer, parser::Parser, vm};
     fn execute(src: &str) -> Result<Vec<Value>, String> {
-        let tokens = lexer::lex(src).map_err(_K×Üİš[™Ê
-JOÎÂˆ]\İH\œÙ\›™]ÊÚÙ[œÊKœ\œÙJ
-K›X\Ù\œŠ_K×Üİš[™Ê
-JOÎÂˆ]Ú[šÈHÛÛ\[\˜ÛÛ\[J	˜\İ
-K›X\Ù\œŠ_K×Üİš[™Ê
-JOÎÂˆ›Nœ[Š	˜Ú[šÊK›X\Ù\œŠ_K×Üİš[™Ê
-JBˆBˆÖİ\İH›ˆ\š]Y]X×Ü™XÙY[˜ÙJ
-HÂˆ\ÜÙ\Ù\HJ^Xİ]Jœš[ˆ
-ÈÈ
-ˆÈŠK[Ü˜\
-
-K™XÈVÕ˜[YN’[
-M
-WJNÂˆBˆÖİ\İH›ˆ˜\šXX›\×Ø[™ØÛÛ\\š\ÛÛœÊ
-HÂˆ\ÜÙ\Ù\HJ^Xİ]J›]HŒH
-ˆÈš[OHÈŠK[Ü˜\
-
-K™XÈVÕ˜[YN›ÛÛ
-YJWJNÂˆBˆÖİ\İH›ˆ[˜\WÛÜ\˜]ÜœÊ
-HÂˆ\ÜÙ\Ù\HJ^Xİ]Jœš[MÎÈš[Y˜[ÙNÈŠK[Ü˜\
-
-K™XÈVÕ˜[YN’[
-MÊK˜[YN›ÛÛ
-YJWJNÂˆBˆÖİ\İH›ˆ]š\Ú[Û—ØWŞ™\›×Ú\×Ù\œ›ÜŠ
-HÂˆ\ÜÙ\J^Xİ]Jœš[ÈÈŠK[Ü˜\Ù\œŠ
-K˜ÛÛZ[œÊ‘]š\Ú[ÛˆH™\›ÈŠJNÂˆBˆÖİ\İH›ˆ[™Yš[™Yİ˜\šXX›WÚ\×Ù\œ›ÜŠ
-HÂˆ\ÜÙ\J^Xİ]Jœš[Z\ÜÚ[™ÎÈŠK[Ü˜\Ù\œŠ
-K˜ÛÛZ[œÊ•[™Yš[™Y˜\šXX›HŠJNÂˆBŸB
+        let tokens = lexer::lex(src).map_err(|e| e.to_string())?;
+        let ast = Parser::new(tokens).parse().map_err(|e| e.to_string())?;
+        let chunk = compiler::compile(&ast).map_err(|e| e.to_string())?;
+        vm::run(&chunk).map_err(|e| e.to_string())
+    }
+    #[test] fn arithmetic_precedence() {
+        assert_eq!(execute("print 2 + 3 * 4;").unwrap(), vec![Value::Int(14)]);
+    }
+    #[test] fn variables_and_comparisons() {
+        assert_eq!(execute("let x = 21 * 2; print x == 42;").unwrap(), vec![Value::Bool(true)]);
+    }
+    #[test] fn unary_operators() {
+        assert_eq!(execute("print -7; print !false;").unwrap(), vec![Value::Int(-7), Value::Bool(true)]);
+    }
+    #[test] fn division_by_zero_is_error() {
+        assert!(execute("print 4 / 0;").unwrap_err().contains("Division by zero"));
+    }
+    #[test] fn undefined_variable_is_error() {
+        assert!(execute("print missing;").unwrap_err().contains("Undefined variable"));
+    }
+}
