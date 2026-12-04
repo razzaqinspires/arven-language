@@ -1,0 +1,8 @@
+[package]
+name = "arven"
+version = "0.1.0"
+edition = "2021"
+description = "An independently implemented programming language and bytecode VM"
+license = "MIT"
+
+[dependencies]
